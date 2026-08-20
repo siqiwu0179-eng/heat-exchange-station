@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智慧换热站监测界面 Demo</title>
+  <style>
+    :root {
+      --page-bg: #eef3f5;
+      --shell-bg: #f8fafb;
+      --panel-bg: #ffffff;
+      --panel-soft: #f4f8fa;
+      --panel-deep: #f7fafb;
+      --border: #d6e2e7;
+      --border-soft: #e2eaee;
+      --text: #173340;
+      --text-mid: #4f6b78;
+      --text-muted: #8197a2;
+      --cyan: #1588a2;
+      --cyan-soft: rgba(21, 136, 162, 0.10);
+      --primary-hot: #dc6d59;
+      --secondary-cold: #438cc4;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --shadow: 0 24px 70px rgba(41, 70, 83, 0.13);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      min-width: 1180px;
+      min-height: 100%;
+      margin: 0;
+      background: var(--page-bg);
+      color: var(--text);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      font-size: 14px;
+    }
+
+    body {
+      padding: 18px;
+      background:
+        radial-gradient(circle at 48% -18%, rgba(31, 148, 172, 0.10), transparent 35%),
+        linear-gradient(145deg, #edf3f5 0%, #f7f9fa 58%, #eaf0f2 100%);
+    }
+
+    button { font: inherit; }
+
+    .demo-shell {
+      width: min(1500px, calc(100vw - 36px));
+      min-height: calc(100vh - 36px);
+      margin: 0 auto;
+      overflow: hidden;
+      border: 1px solid #d3e0e5;
+      border-radius: 18px;
+      background: var(--shell-bg);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.96);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(21, 136, 162, 0.25);
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(26, 159, 184, 0.14), rgba(46, 111, 158, 0.12));
+      box-shadow: inset 0 0 18px rgba(49, 198, 219, 0.07);
+    }
+
+    .brand-mark svg { width: 21px; height: 21px; }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-subtitle {
+      margin-top: 3px;
+      color: var(--text-muted);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .meta-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border);
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: 172px minmax(0, 1fr);
+      min-height: calc(100vh - 105px);
+    }
+
+    .sidebar {
+      padding: 16px 11px;
+      border-right: 1px solid var(--border-soft);
+      background: #f4f7f8;
+    }
+
+    .sidebar-label {
+      padding: 0 10px 8px;
+      color: #8ba0aa;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+    }
+
+    .nav-button {
+      width: 100%;
+      height: 39px;
+      margin: 3px 0;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      background: transparent;
+      color: #607985;
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: 160ms ease;
+    }
+
+    .nav-button:hover {
+      background: #e9f2f5;
+      color: #175b70;
+    }
+
+    .nav-button[aria-pressed="true"] {
+      border-color: #a9ccd6;
+      background: linear-gradient(90deg, rgba(21, 136, 162, 0.14), rgba(21, 136, 162, 0.04));
+      color: #14566a;
+    }
+
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      flex: none;
+      border-radius: 2px;
+      background: #a8bbc4;
+    }
+
+    .nav-button[aria-pressed="true"] .nav-dot {
+      background: var(--cyan);
+      box-shadow: 0 0 8px rgba(21, 136, 162, 0.28);
+    }
+
+    .content {
+      min-width: 0;
+      padding: 14px;
+    }
+
+    .view-heading {
+      height: 37px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .view-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .view-note {
+      margin-top: 3px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .view-count {
+      padding-top: 2px;
+      color: #8097a2;
+      font-size: 12px;
+    }
+
+    .primary-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(284px, 0.72fr);
+      gap: 11px;
+    }
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.94);
+      transition: 180ms ease;
+    }
+
+    .panel-header {
+      height: 41px;
+      padding: 0 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-soft);
+      color: #294b59;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .panel-kicker {
+      color: #8aa0aa;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.13em;
+    }
+
+    .process-area {
+      min-height: 337px;
+      padding: 13px;
+    }
+
+    .thermal-panel {
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .thermal-panel > .panel-header { display: none; }
+
+    .thermal-panel .process-area {
+      height: 100%;
+      min-height: 0;
+      padding: 0;
+    }
+
+    .process-grid {
+      height: 100%;
+      min-height: 309px;
+      display: grid;
+      grid-template-columns: minmax(205px, 1fr) 12px minmax(205px, 1fr);
+      grid-template-rows: 304px 66px;
+      column-gap: 6px;
+      row-gap: 10px;
+      align-items: stretch;
+    }
+
+    .loop-panel {
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel-deep);
+    }
+
+    .loop-panel.primary-loop { box-shadow: inset 0 2px 0 var(--primary-hot); }
+    .loop-panel.secondary-loop { box-shadow: inset 0 2px 0 var(--secondary-cold); }
+
+    .primary-loop { grid-column: 1; grid-row: 1; }
+    .network-connector { grid-column: 2; grid-row: 1; }
+    .secondary-loop { grid-column: 3; grid-row: 1; }
+
+    .loop-panel .parameter-card {
+      min-height: 38px;
+      margin-top: 5px;
+    }
+
+    .loop-title {
+      height: 25px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      color: #486672;
+      font-size: 13px;
+    }
+
+    .loop-line {
+      width: 25px;
+      height: 3px;
+      margin-top: 5px;
+      border-radius: 999px;
+    }
+
+    .primary-loop .loop-line { background: var(--primary-hot); }
+    .secondary-loop .loop-line { background: var(--secondary-cold); }
+
+    .parameter-card {
+      min-height: 40px;
+      margin-top: 6px;
+      padding: 0 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid #dbe6ea;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .overview-clickable {
+      cursor: pointer;
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    .overview-clickable:hover,
+    .overview-clickable:focus-visible {
+      border-color: #8dbfcb;
+      background: #f0f8fa;
+      outline: none;
+      transform: translateY(-1px);
+    }
+
+    .parameter-name {
+      color: #365765;
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    .parameter-value {
+      min-width: 28px;
+      flex: none;
+      color: #9babb2;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-align: right;
+    }
+
+    .parameter-value.value-ok { color: #25815f; font-weight: 650; }
+    .parameter-value.value-bad { color: #c94646; font-weight: 750; }
+
+    .detail-view {
+      min-height: 664px;
+      animation: fade-in 180ms ease-out;
+    }
+
+    .summary-strip {
+      margin-bottom: 11px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .summary-item {
+      min-height: 64px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    .summary-label {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .summary-value {
+      margin-top: 5px;
+      color: #284956;
+      font-size: 22px;
+      font-weight: 750;
+    }
+
+    .summary-value.ok { color: #25815f; }
+    .summary-value.bad { color: #c94646; }
+
+    .detail-card {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+    }
+
+    .detail-card + .detail-card { margin-top: 11px; }
+
+    .detail-card-header {
+      min-height: 49px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border-soft);
+      background: #fbfcfd;
+    }
+
+    .detail-card-title {
+      color: #294b59;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .detail-standard {
+      max-width: 72%;
+      color: #78909b;
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: right;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .detail-table th {
+      height: 40px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      background: #f1f6f8;
+      color: #5d7682;
+      font-size: 12px;
+      font-weight: 650;
+      text-align: left;
+    }
+
+    .detail-table td {
+      min-height: 48px;
+      padding: 10px;
+      border-bottom: 1px solid #e8eef1;
+      color: #365560;
+      font-size: 13px;
+      line-height: 1.45;
+      vertical-align: middle;
+    }
+
+    .detail-table tr:last-child td { border-bottom: 0; }
+    .detail-table tbody tr:hover { background: #fafcfd; }
+
+    .detail-table tbody tr.target-row td {
+      animation: detail-target-fade 3s ease-out;
+    }
+
+    .detail-table .target-cell {
+      animation: detail-target-fade 3s ease-out;
+    }
+
+    @keyframes detail-target-fade {
+      0%, 16% {
+        background-color: #d9eef3;
+      }
+      100% {
+        background-color: rgba(217, 238, 243, 0);
+      }
+    }
+
+    .object-name {
+      color: #244754;
+      font-weight: 700;
+    }
+
+    .object-name.grouped-object {
+      border-right: 1px solid #d7e4e9;
+      background: #f6fafb;
+      font-size: 14px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .detail-table tbody tr.group-start:not(:first-child) td {
+      border-top: 2px solid #c8dbe2;
+    }
+
+    .metric-value {
+      color: #254b59;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .sub-value {
+      display: block;
+      margin-top: 2px;
+      color: #91a3ab;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: normal;
+    }
+
+    .status-tag {
+      min-width: 54px;
+      height: 25px;
+      padding: 0 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .status-tag.ok {
+      border: 1px solid #b9ddcf;
+      background: #edf8f3;
+      color: #27795d;
+    }
+
+    .status-tag.bad {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #c53e3e;
+    }
+
+    .status-tag.warn {
+      border: 1px solid #ebd6a9;
+      background: #fff8e9;
+      color: #9a6a19;
+    }
+
+    .cell-bad {
+      background: transparent;
+      color: #c33f3f !important;
+      font-weight: 700;
+    }
+
+    .cell-ok { color: #26775b !important; }
+
+    .abnormal-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #c94646;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .exchanger-column {
+      position: relative;
+      grid-column: 1 / -1;
+      grid-row: 2;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .network-connector {
+      position: relative;
+      min-width: 0;
+    }
+
+    .flow-line {
+      position: absolute;
+      left: -8px;
+      right: -8px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--primary-hot), #8c7188 48%, var(--secondary-cold));
+      opacity: 0.62;
+    }
+
+    .flow-line.top { top: 63px; }
+    .flow-line.bottom { bottom: 63px; transform: rotate(180deg); }
+
+    .flow-line::after {
+      content: "";
+      position: absolute;
+      right: -1px;
+      top: -3px;
+      width: 6px;
+      height: 6px;
+      border-top: 1px solid var(--secondary-cold);
+      border-right: 1px solid var(--secondary-cold);
+      transform: rotate(45deg);
+    }
+
+    .exchanger-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      padding: 8px 16px;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 13px;
+      border: 1px solid #bed4dc;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #f8fbfc, #eef5f7);
+      box-shadow: 0 12px 25px rgba(66, 96, 109, 0.10);
+    }
+
+    .exchanger-card .plate-icon {
+      width: 38px;
+      height: 42px;
+      margin: 0;
+      flex: none;
+    }
+
+    .exchanger-card .plate-icon span { height: 40px; }
+
+    .exchanger-card .exchanger-name {
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .exchanger-card .exchanger-value {
+      margin: 0 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .plate-icon {
+      position: relative;
+      width: 45px;
+      height: 55px;
+      margin-bottom: 10px;
+    }
+
+    .plate-icon span {
+      position: absolute;
+      top: 1px;
+      width: 6px;
+      height: 52px;
+      border-radius: 4px;
+      transform: skew(-11deg);
+    }
+
+    .plate-icon span:nth-child(1) { left: 7px; background: var(--primary-hot); }
+    .plate-icon span:nth-child(2) { left: 19px; background: #8d7187; }
+    .plate-icon span:nth-child(3) { left: 31px; background: var(--secondary-cold); }
+
+    .exchanger-name {
+      color: #476673;
+      font-size: 12px;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .exchanger-value {
+      margin-top: 7px;
+      color: var(--cyan);
+      font-size: 14px;
+    }
+
+    .equipment-panel { min-height: 380px; }
+
+    .equipment-list {
+      padding: 9px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .parameter-row {
+      min-height: 39px;
+      padding: 0 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid #dbe6ea;
+      border-radius: 8px;
+      background: #f9fbfc;
+    }
+
+    .row-main {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .row-icon {
+      width: 21px;
+      height: 21px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      background: #e8f3f6;
+      color: #177f98;
+      font-size: 12px;
+    }
+
+    .row-name {
+      overflow: hidden;
+      color: #3a5966;
+      font-size: 12.5px;
+      line-height: 1.25;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .secondary-grid {
+      margin-top: 11px;
+      display: grid;
+      grid-template-columns: 0.86fr 0.69fr 1.45fr;
+      gap: 11px;
+    }
+
+    .small-panel { min-height: 168px; }
+
+    .small-list {
+      padding: 9px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .hidden { display: none !important; }
+
+    .focus-panel {
+      grid-column: 1 / -1;
+      min-height: 468px;
+    }
+
+    .focus-panel .equipment-list,
+    .focus-panel .small-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 14px;
+      gap: 10px;
+    }
+
+    .focus-panel .parameter-row { min-height: 54px; }
+
+    .network-only .exchanger-column { display: none; }
+    .network-only .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .exchanger-only .loop-panel { display: none; }
+    .exchanger-only .process-grid { grid-template-columns: 1fr; }
+    .exchanger-only .exchanger-column { min-height: 330px; }
+    .exchanger-only .exchanger-card { width: 220px; min-height: 220px; }
+    .exchanger-only .flow-line { display: none; }
+
+    .fade-in { animation: fade-in 180ms ease-out; }
+    @keyframes fade-in {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1280px) {
+      body { padding: 10px; }
+      .demo-shell { width: calc(100vw - 20px); }
+      .app-layout { grid-template-columns: 160px minmax(0, 1fr); }
+      .content { padding: 11px; }
+      .primary-grid, .secondary-grid { gap: 8px; }
+      .process-grid {
+        grid-template-columns: minmax(190px, 1fr) 10px minmax(190px, 1fr);
+        grid-template-rows: 304px 66px;
+        column-gap: 5px;
+        row-gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#278ca3" stroke-width="1.6" stroke-linecap="round">
+            <path d="M6 4v16M12 4v16M18 4v16" />
+            <path d="M4 7h16M4 17h16" opacity=".55" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">智慧换热站 · 监测中心</div>
+          <div class="brand-subtitle">HEAT EXCHANGE STATION MONITORING</div>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span>参数展示模式</span>
+      </div>
+    </header>
+
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div class="sidebar-label">MONITOR</div>
+        <button class="nav-button" type="button" aria-pressed="true" data-view="all"><span class="nav-dot"></span>全站总览</button>
+        <button class="nav-button" type="button" aria-pressed="false" data-view="network"><span class="nav-dot"></span>热网参数</button>
+        <button class="nav-button" type="button" aria-pressed="false" data-view="exchanger"><span class="nav-dot"></span>换热器本体</button>
+        <button class="nav-button" type="button" aria-pressed="false" data-view="pump"><span class="nav-dot"></span>泵组及辅机</button>
+        <button class="nav-button" type="button" aria-pressed="false" data-view="electric"><span class="nav-dot"></span>电气与安防</button>
+        <button class="nav-button" type="button" aria-pressed="false" data-view="environment"><span class="nav-dot"></span>环境温度</button>
+        <button class="nav-button" type="button" aria-pressed="false" data-view="system"><span class="nav-dot"></span>系统与通讯</button>
+      </aside>
+
+      <main class="content">
+        <div class="view-heading">
+          <div>
+            <div class="view-title">全站监测总览</div>
+            <div class="view-note"></div>
+          </div>
+          <div class="view-count">7 类 · 27 项</div>
+        </div>
+
+        <section class="detail-view hidden" id="detail-view" aria-live="polite"></section>
+
+        <div class="primary-grid">
+          <section class="panel thermal-panel" data-section="network exchanger">
+            <div class="panel-header"><span>热网流程与换热器</span><span class="panel-kicker">THERMAL LOOP</span></div>
+            <div class="process-area">
+              <div class="process-grid">
+                <div class="loop-panel primary-loop">
+                  <div class="loop-title"><span>一次热网侧</span><span class="loop-line"></span></div>
+                  <div class="parameter-card"><span class="parameter-name">一次供水温度</span><span class="parameter-value">--</span></div>
+                  <div class="parameter-card"><span class="parameter-name">一次供水压力</span><span class="parameter-value">--</span></div>
+                  <div class="parameter-card"><span class="parameter-name">一次回水温度</span><span class="parameter-value">--</span></div>
+                  <div class="parameter-card"><span class="parameter-name">一次回水压力</span><span class="parameter-value">--</span></div>
+                  <div class="parameter-card"><span class="parameter-name">一次侧瞬时流量</span><span class="parameter-value">--</span></div>
+                  <div class="parameter-card"><span class="parameter-name">一次侧累计热量</span><span class="parameter-value">--</span></div>
+                </div>
+
+                <div class="network-connector" aria-hidden="true">
+                  <span class="flow-line top"></span>
+                  <span class="flow-line bottom"></span>
+                </div>
+
+                <div class="loop-panel secondary-loop">
+                  <div class="loop-title"><span>二次热网侧</span><span class="loop-line"></span></div>
+                  <div class="parameter-card"><span class="parameter-name">二次供水温度</span><span class="parameter-value">--</span></div>
+                  <div class="parameter-card"><span class="parameter-name">二次供水压力</span><span class="parameter-value">--</span></div>
+                  <div class="parameter-card"><span class="parameter-name">二次回水温度</span><span class="parameter-value">--</span></div>
+                  <div class="parameter-card"><span class="parameter-name">二次回水压力</span><span class="parameter-value">--</span></div>
+                  <div class="parameter-card"><span class="parameter-name">二次瞬时流量</span><span class="parameter-value">--</span></div>
+                  <div class="parameter-card"><span class="parameter-name">二次累计热量</span><span class="parameter-value">--</span></div>
+                </div>
+
+                <div class="exchanger-column">
+                  <div class="exchanger-card">
+                    <div class="exchanger-name">换热器进出口温差</div>
+                    <div class="exchanger-value">--</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel equipment-panel" data-section="pump">
+            <div class="panel-header"><span>泵组及辅机</span><span class="panel-kicker">AUXILIARY</span></div>
+            <div class="equipment-list">
+              <div class="parameter-row"><div class="row-main"><span class="row-icon">↻</span><span class="row-name">循环泵运行状态</span></div><span class="parameter-value">--</span></div>
+              <div class="parameter-row"><div class="row-main"><span class="row-icon">A</span><span class="row-name">循环泵电机电流</span></div><span class="parameter-value">--</span></div>
+              <div class="parameter-row"><div class="row-main"><span class="row-icon">↻</span><span class="row-name">补水泵运行状态</span></div><span class="parameter-value">--</span></div>
+              <div class="parameter-row"><div class="row-main"><span class="row-icon">℃</span><span class="row-name">循环泵轴承温度</span></div><span class="parameter-value">--</span></div>
+              <div class="parameter-row"><div class="row-main"><span class="row-icon">≋</span><span class="row-name">循环泵振动</span></div><span class="parameter-value">--</span></div>
+              <div class="parameter-row"><div class="row-main"><span class="row-icon">A</span><span class="row-name">补水泵电机电流</span></div><span class="parameter-value">--</span></div>
+              <div class="parameter-row"><div class="row-main"><span class="row-icon">▥</span><span class="row-name">补水箱液位</span></div><span class="parameter-value">--</span></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="secondary-grid">
+          <section class="panel small-panel" data-section="electric">
+            <div class="panel-header"><span>电气与安防</span><span class="panel-kicker">SECURITY</span></div>
+            <div class="small-list">
+              <div class="parameter-row"><div class="row-main"><span class="row-icon">⚡</span><span class="row-name">配电柜电压、电流</span></div><span class="parameter-value">--</span></div>
+              <div class="parameter-row"><div class="row-main"><span class="row-icon">◇</span><span class="row-name">柜门开关信号、烟感、浸水</span></div><span class="parameter-value">--</span></div>
+            </div>
+          </section>
+
+          <section class="panel small-panel" data-section="environment">
+            <div class="panel-header"><span>环境温度</span><span class="panel-kicker">AMBIENT</span></div>
+            <div class="small-list">
+              <div class="parameter-row"><div class="row-main"><span class="row-icon">℃</span><span class="row-name">站房室内温度</span></div><span class="parameter-value">--</span></div>
+              <div class="parameter-row"><div class="row-main"><span class="row-icon">℃</span><span class="row-name">室外气象温度</span></div><span class="parameter-value">--</span></div>
+            </div>
+          </section>
+
+          <section class="panel small-panel" data-section="system">
+            <div class="panel-header"><span>系统与通讯</span><span class="panel-kicker">SYSTEM</span></div>
+            <div class="small-list">
+              <div class="parameter-row"><div class="row-main"><span class="row-icon">M</span><span class="row-name">运行模式切换（采暖/检修/防冻模式）</span></div><span class="parameter-value">--</span></div>
+              <div class="parameter-row"><div class="row-main"><span class="row-icon">⇅</span><span class="row-name">数据上传策略（采集、上传周期配置）</span></div><span class="parameter-value">--</span></div>
+              <div class="parameter-row"><div class="row-main"><span class="row-icon">⌁</span><span class="row-name">通讯参数（设备协议、IP、无线重连间隔）</span></div><span class="parameter-value">--</span></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const buttons = [...document.querySelectorAll('.nav-button')];
+      const primaryGrid = document.querySelector('.primary-grid');
+      const secondaryGrid = document.querySelector('.secondary-grid');
+      const detailView = document.getElementById('detail-view');
+      const viewTitle = document.querySelector('.view-title');
+      const viewNote = document.querySelector('.view-note');
+      const viewCount = document.querySelector('.view-count');
+
+      const viewConfig = {
+        all: ['全站监测总览', '', '7 类 · 27 项'],
+        network: ['热网参数', '', '12 项参数'],
+        exchanger: ['换热器本体', '', '1 项参数'],
+        pump: ['泵组及辅机', '', '6 个设备对象'],
+        electric: ['电气与安防', '', '8 组配电柜'],
+        environment: ['环境温度', '', '2 项参数'],
+        system: ['系统与通讯', '', '3 项参数']
+      };
+
+      const detailData = {
+        network: {
+          groupObjects: true,
+          summary: [['监测参数', '12', ''], ['合格', '10', 'ok'], ['不合格', '2', 'bad']],
+          title: '热网参数监测明细',
+          standard: '模拟值依据清单判断标准判定；涉及波动的参数同时展示模拟时间窗口结果。',
+          rows: [
+            ['一次热网侧', '一次供水温度', '78.5 ℃', '47–99℃（根据负荷）；30分钟内波动不得＞10℃', '合格', '30分钟波动 2.1℃'],
+            ['一次热网侧', '一次供水压力', '0.74 MPa', '0.5–0.72MPa；5分钟内波动不得＞20%', '不合格', '高于正常上限 0.02MPa'],
+            ['一次热网侧', '一次回水温度', '48.6 ℃', '40–65℃；不得高于一次供水温度', '合格', '低于二次供水、高于二次回水，冷端温差 5.0℃'],
+            ['一次热网侧', '一次回水压力', '0.42 MPa', '0.3–0.5MPa；5分钟内波动不得＞20%', '合格', '5分钟波动 2.8%'],
+            ['一次热网侧', '一次侧瞬时流量', '132 m³/h', '阀门开启时流量不得为0；5分钟突变不得＞30%', '合格', '5分钟变化 4.2%'],
+            ['一次热网侧', '一次侧累计热量', '1,286 GJ', '只允许正向累计；不得出现负向跳变或异常突增突降', '合格', '连续正向累计'],
+            ['二次热网侧', '二次供水温度', '52.8 ℃', '38–60℃；30分钟内波动不得＞5℃，不得低于回水温度', '合格', '30分钟波动 1.3℃'],
+            ['二次热网侧', '二次供水压力', '0.44 MPa', '按定压值运行；5分钟内升高或降低不得＞30%', '不合格', '当前仍高于回水压力，但5分钟下降 34%'],
+            ['二次热网侧', '二次回水温度', '43.6 ℃', '35–49℃；供回水温差不得＜5℃', '合格', '供回水温差 9.2℃'],
+            ['二次热网侧', '二次回水压力', '0.36 MPa', '不得低于定压下限持续10分钟；不得频繁跳变', '合格', '压力保持稳定'],
+            ['二次热网侧', '二次瞬时流量', '429 m³/h', '循环流量应与负荷曲线匹配，不得过低或超过设计流量', '合格', '与一次侧流量及两侧温差基本满足热量平衡'],
+            ['二次热网侧', '二次累计热量', '1,240 GJ', '正向累计；供回水温差应与累计热量匹配', '合格', '低于一次侧累计热量，符合换热损失关系']
+          ]
+        },
+        exchanger: {
+          summary: [['监测参数', '1', ''], ['合格', '0', 'ok'], ['不合格', '1', 'bad']],
+          title: '换热器本体监测明细',
+          standard: '换热器进出口温差应达到设计工况要求；清单判断标准为温差≥15℃。',
+          rows: [
+            ['板式换热器 A', '换热器进出口温差', '12.4 ℃', '温差≥15℃并持续稳定；低于设计值应排查结垢、内漏及两侧流量', '不合格', '低于设计值 2.6℃']
+          ]
+        },
+        pump: {
+          groupObjects: true,
+          summary: [['设备对象', '6', ''], ['合格项', '14', 'ok'], ['不合格项', '1', 'bad']],
+          title: '泵组及辅机监测明细',
+          standard: '同类设备按编号展开；状态必须与指令一致，电流、轴承温度、振动和液位分别判定。',
+          rows: [
+            ['1#循环泵', '循环泵运行状态', '运行', '运行状态与指令一致；不得频繁启停；故障信号无触发', '合格', '与运行指令一致'],
+            ['1#循环泵', '循环泵电机电流', '87 A', '额定值±10%；超过额定电流110%过载报警，接近0A为空转', '合格', '额定电流 90A'],
+            ['1#循环泵', '循环泵轴承温度', '72 ℃', '正常≤75℃；≥80℃高温报警', '合格', '低于正常上限'],
+            ['1#循环泵', '循环泵振动', '4.1 mm/s', '正常≤4.5mm/s；≥7.1mm/s异常报警；≥11.2mm/s强烈振动', '合格', '正常范围内'],
+            ['2#循环泵', '循环泵运行状态', '运行', '运行状态与指令一致；不得频繁启停；故障信号无触发', '合格', '与运行指令一致'],
+            ['2#循环泵', '循环泵电机电流', '83 A', '额定值±10%；超过额定电流110%过载报警，接近0A为空转', '合格', '额定电流 90A'],
+            ['2#循环泵', '循环泵轴承温度', '68 ℃', '正常≤75℃；≥80℃高温报警', '合格', '低于正常上限'],
+            ['2#循环泵', '循环泵振动', '8.2 mm/s', '正常≤4.5mm/s；≥7.1mm/s异常报警；≥11.2mm/s强烈振动', '不合格', '达到异常振动报警条件'],
+            ['1#补水泵', '补水泵运行状态', '待机', '启停应与压力设定值联动；不得频繁启停或持续大流量补水', '合格', '当前无补水指令'],
+            ['1#补水泵', '补水泵电机电流', '0 A', '电流应与补水动作同步；有指令但电流为0时为空载告警', '合格', '无补水指令，待机正常'],
+            ['2#补水泵', '补水泵运行状态', '运行', '启停应与压力设定值联动；不得频繁启停或持续大流量补水', '合格', '与补水指令一致'],
+            ['2#补水泵', '补水泵电机电流', '22 A', '运行电流应处于额定值±10%；电流应与补水动作同步', '合格', '额定电流 22A'],
+            ['3#补水泵', '补水泵运行状态', '运行', '启停应与压力设定值联动；不得频繁启停或持续大流量补水', '合格', '与补水指令一致'],
+            ['3#补水泵', '补水泵电机电流', '21 A', '运行电流应处于额定值±10%；电流应与补水动作同步', '合格', '额定电流 22A'],
+            ['补水箱', '补水箱液位', '60 %', '液位应保持10%–90%；低液位联锁停止补水泵', '合格', '液位处于正常范围']
+          ]
+        },
+        environment: {
+          summary: [['监测参数', '2', ''], ['合格', '1', 'ok'], ['不合格', '1', 'bad']],
+          title: '环境温度监测明细',
+          standard: '室内温度按站房安全区间判定；室外气象温度与当地气象参考值比较。',
+          rows: [
+            ['站房环境', '站房室内温度', '42.3 ℃', '5–40℃；＞40℃高温预警，＜5℃防冻预警', '不合格', '超过高温预警值 2.3℃'],
+            ['室外气象', '室外气象温度', '-5.2 ℃', '与当地气象数据偏差≤2℃；无跳变、无固定值', '合格', '气象参考 -4.4℃，偏差 0.8℃']
+          ]
+        },
+        system: {
+          summary: [['监测参数', '3', ''], ['合格', '2', 'ok'], ['不合格', '1', 'bad']],
+          title: '系统与通讯监测明细',
+          standard: '模式、上传周期和通讯参数独立判断；配置变更或通讯状态变化应上传。',
+          rows: [
+            ['控制系统', '运行模式切换', '采暖模式', '模式应与现场需求一致；切换后控制逻辑符合模式定义', '合格', '模式稳定，无跳变'],
+            ['数据采集', '数据上传策略', '采集 30s / 上传 60s', '上传周期应在30s–30min内，且不得低于硬件采集极限', '合格', '配置在允许范围内'],
+            ['通讯网关', '通讯参数', 'Modbus TCP / 重连10s', '协议、IP应与现场一致；无线重连间隔不得＜30s', '不合格', '重连间隔低于下限 20s']
+          ]
+        }
+      };
+
+      const electricalRows = [
+        ['进线柜', ['381 V', '额定 380V', 'ok'], ['86 A', '额定 100A', 'ok'], ['关闭', '授权状态一致', 'ok'], ['正常', '', 'ok'], ['正常', '', 'ok'], '合格'],
+        ['1#循环泵配电柜', ['374 V', '额定 380V', 'ok'], ['118 A', '额定 100A', 'bad'], ['关闭', '授权状态一致', 'ok'], ['正常', '', 'ok'], ['正常', '', 'ok'], '不合格'],
+        ['2#循环泵配电柜', ['383 V', '额定 380V', 'ok'], ['92 A', '额定 100A', 'ok'], ['关闭', '授权状态一致', 'ok'], ['正常', '', 'ok'], ['正常', '', 'ok'], '合格'],
+        ['1#补水泵配电柜', ['385 V', '额定 380V', 'ok'], ['22 A', '额定 40A', 'ok'], ['关闭', '授权状态一致', 'ok'], ['正常', '', 'ok'], ['正常', '', 'ok'], '合格'],
+        ['2#补水泵配电柜', ['378 V', '额定 380V', 'ok'], ['19 A', '额定 40A', 'ok'], ['关闭', '授权状态一致', 'ok'], ['正常', '', 'ok'], ['正常', '', 'ok'], '合格'],
+        ['自供暖系统配电柜', ['382 V', '额定 380V', 'ok'], ['36 A', '额定 63A', 'ok'], ['关闭', '授权状态一致', 'ok'], ['正常', '', 'ok'], ['正常', '', 'ok'], '合格'],
+        ['站控柜', ['379 V', '额定 380V', 'ok'], ['16 A', '额定 25A', 'ok'], ['开启', '无授权操作记录', 'bad'], ['正常', '', 'ok'], ['正常', '', 'ok'], '不合格'],
+        ['PLC控制柜', ['223 V', '额定 220V', 'ok'], ['5.8 A', '额定 16A', 'ok'], ['关闭', '授权状态一致', 'ok'], ['正常', '', 'ok'], ['正常', '', 'ok'], '合格']
+      ];
+
+      const overviewValues = {
+        '一次供水温度': ['78.5℃', 'ok'], '一次供水压力': ['0.74MPa', 'bad'],
+        '一次回水温度': ['48.6℃', 'ok'], '一次回水压力': ['0.42MPa', 'ok'],
+        '一次侧瞬时流量': ['132m³/h', 'ok'], '一次侧累计热量': ['1,286GJ', 'ok'],
+        '二次供水温度': ['52.8℃', 'ok'], '二次供水压力': ['0.44MPa', 'bad'],
+        '二次回水温度': ['43.6℃', 'ok'], '二次回水压力': ['0.36MPa', 'ok'],
+        '二次瞬时流量': ['429m³/h', 'ok'], '二次累计热量': ['1,240GJ', 'ok'],
+        '换热器进出口温差': ['12.4℃', 'bad'], '循环泵运行状态': ['2台运行', 'ok'],
+        '循环泵电机电流': ['87/83A', 'ok'], '补水泵运行状态': ['2运1备', 'ok'],
+        '循环泵轴承温度': ['72/68℃', 'ok'], '循环泵振动': ['4.1/8.2', 'bad'],
+        '补水泵电机电流': ['0/22/21A', 'ok'], '补水箱液位': ['60%', 'ok'],
+        '配电柜电压、电流': ['1柜异常', 'bad'], '柜门开关信号、烟感、浸水': ['1柜异常', 'bad'],
+        '站房室内温度': ['42.3℃', 'bad'], '室外气象温度': ['-5.2℃', 'ok'],
+        '运行模式切换（采暖/检修/防冻模式）': ['采暖模式', 'ok'],
+        '数据上传策略（采集、上传周期配置）': ['上传60s', 'ok'],
+        '通讯参数（设备协议、IP、无线重连间隔）': ['重连10s', 'bad']
+      };
+
+      function statusTag(status) {
+        const type = status === '合格' ? 'ok' : status === '不合格' ? 'bad' : 'warn';
+        return `<span class="status-tag ${type}">${status}</span>`;
+      }
+
+      function renderSummary(items) {
+        return `<div class="summary-strip">${items.map(([label, value, type]) => `
+          <div class="summary-item"><div class="summary-label">${label}</div><div class="summary-value ${type}">${value}</div></div>
+        `).join('')}</div>`;
+      }
+
+      function renderStandardDetail(data) {
+        const bodyRows = data.rows.map(([object, parameter, value, standard, status, note], index) => {
+          const groupStart = index === 0 || data.rows[index - 1][0] !== object;
+          let objectCell = `<td class="object-name">${object}</td>`;
+          if (data.groupObjects) {
+            if (!groupStart) objectCell = '';
+            else {
+              let rowspan = 1;
+              while (index + rowspan < data.rows.length && data.rows[index + rowspan][0] === object) rowspan += 1;
+              objectCell = `<td class="object-name grouped-object" rowspan="${rowspan}">${object}</td>`;
+            }
+          }
+          return `<tr class="${data.groupObjects && groupStart ? 'group-start' : ''}" data-parameter="${parameter}">
+                    ${objectCell}
+                    <td>${parameter}</td>
+                    <td class="metric-value ${status === '不合格' ? 'cell-bad' : ''}">${value}</td>
+                    <td>${statusTag(status)}</td>
+                    <td>${status === '不合格' ? `<span class="abnormal-note">${note}</span>` : note}</td>
+                  </tr>`;
+        }).join('');
+
+        return `${renderSummary(data.summary)}
+          <section class="detail-card">
+            <div class="detail-card-header">
+              <div class="detail-card-title">${data.title}</div>
+            </div>
+            <div class="table-wrap">
+              <table class="detail-table">
+                <colgroup><col style="width:16%"><col style="width:22%"><col style="width:16%"><col style="width:13%"><col style="width:33%"></colgroup>
+                <thead><tr><th>监测对象</th><th>监测参数</th><th>模拟值</th><th>状态</th><th>判定说明</th></tr></thead>
+                <tbody>${bodyRows}</tbody>
+              </table>
+            </div>
+          </section>`;
+      }
+
+      function electricCell(item) {
+        const [value, sub, state] = item;
+        return `<td class="${state === 'bad' ? 'cell-bad' : 'cell-ok'}"><span class="metric-value">${value}</span>${sub ? `<span class="sub-value">${sub}</span>` : ''}</td>`;
+      }
+
+      function renderElectricalDetail() {
+        return `${renderSummary([['配电柜数量', '8', ''], ['合格', '6', 'ok'], ['不合格', '2', 'bad']])}
+          <section class="detail-card">
+            <div class="detail-card-header">
+              <div class="detail-card-title">配电柜分组监测矩阵</div>
+            </div>
+            <div class="table-wrap">
+              <table class="detail-table">
+                <colgroup><col style="width:17%"><col style="width:13%"><col style="width:13%"><col style="width:14%"><col style="width:12%"><col style="width:12%"><col style="width:19%"></colgroup>
+                <thead><tr><th>配电柜</th><th>电压</th><th>电流</th><th>柜门开关信号</th><th>烟感</th><th>浸水</th><th>综合状态</th></tr></thead>
+                <tbody>${electricalRows.map(([name, voltage, current, door, smoke, water, status]) => `
+                  <tr>
+                    <td class="object-name">${name}</td>${electricCell(voltage)}${electricCell(current)}${electricCell(door)}${electricCell(smoke)}${electricCell(water)}
+                    <td>${statusTag(status)}${status === '不合格' ? `<span class="sub-value">${name.includes('循环泵') ? '电流超过额定值' : '柜门无授权开启'}</span>` : ''}</td>
+                  </tr>`).join('')}</tbody>
+              </table>
+            </div>
+          </section>`;
+      }
+
+      function renderDetail(view) {
+        detailView.innerHTML = view === 'electric' ? renderElectricalDetail() : renderStandardDetail(detailData[view]);
+      }
+
+      function applyOverviewValues() {
+        document.querySelectorAll('.parameter-card, .parameter-row').forEach(row => {
+          const label = row.querySelector('.parameter-name, .row-name')?.textContent.trim();
+          const target = row.querySelector('.parameter-value');
+          if (!label || !target || !overviewValues[label]) return;
+          const [value, state] = overviewValues[label];
+          target.textContent = value;
+          target.classList.add(state === 'bad' ? 'value-bad' : 'value-ok');
+        });
+        const exchangerName = document.querySelector('.exchanger-name')?.textContent.trim();
+        const exchangerValue = document.querySelector('.exchanger-value');
+        if (overviewValues[exchangerName] && exchangerValue) {
+          exchangerValue.textContent = overviewValues[exchangerName][0];
+          exchangerValue.classList.add('parameter-value', 'value-bad');
+        }
+      }
+
+      function detailParameterName(label) {
+        if (label.startsWith('运行模式切换')) return '运行模式切换';
+        if (label.startsWith('数据上传策略')) return '数据上传策略';
+        if (label.startsWith('通讯参数')) return '通讯参数';
+        return label;
+      }
+
+      function highlightDetailTarget(view, label) {
+        detailView.querySelectorAll('.target-row, .target-cell').forEach(element => {
+          element.classList.remove('target-row', 'target-cell');
+        });
+
+        if (view === 'electric') {
+          const columns = label.startsWith('配电柜电压') ? [2, 3] : [4, 5, 6];
+          const table = detailView.querySelector('.detail-table');
+          columns.forEach(column => {
+            table?.querySelector(`thead th:nth-child(${column})`)?.classList.add('target-cell');
+            table?.querySelectorAll(`tbody td:nth-child(${column})`).forEach(cell => cell.classList.add('target-cell'));
+          });
+          table?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+
+        const parameter = detailParameterName(label);
+        const matches = [...detailView.querySelectorAll('tr[data-parameter]')]
+          .filter(row => row.dataset.parameter === parameter);
+        matches.forEach(row => row.classList.add('target-row'));
+        matches[0]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      function setupOverviewNavigation() {
+        const items = [...document.querySelectorAll('.parameter-card, .parameter-row, .exchanger-card')];
+        items.forEach(item => {
+          const label = item.querySelector('.parameter-name, .row-name, .exchanger-name')?.textContent.trim();
+          if (!label) return;
+
+          let view = item.closest('.loop-panel') ? 'network' : null;
+          if (item.matches('.exchanger-card')) view = 'exchanger';
+          if (!view) view = item.closest('[data-section]')?.dataset.section?.split(' ')[0];
+          if (!view || !viewConfig[view]) return;
+
+          item.classList.add('overview-clickable');
+          item.setAttribute('role', 'button');
+          item.setAttribute('tabindex', '0');
+          item.setAttribute('aria-label', `查看${label}详情`);
+
+          const activate = () => {
+            setView(view);
+            requestAnimationFrame(() => highlightDetailTarget(view, label));
+          };
+          item.addEventListener('click', activate);
+          item.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              activate();
+            }
+          });
+        });
+      }
+
+      function setView(view) {
+        buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
+        if (view === 'all') {
+          primaryGrid.classList.remove('hidden');
+          secondaryGrid.classList.remove('hidden');
+          detailView.classList.add('hidden');
+        } else {
+          primaryGrid.classList.add('hidden');
+          secondaryGrid.classList.add('hidden');
+          renderDetail(view);
+          detailView.classList.remove('hidden');
+        }
+        viewTitle.textContent = viewConfig[view][0];
+        viewNote.textContent = viewConfig[view][1];
+        viewCount.textContent = viewConfig[view][2];
+      }
+
+      buttons.forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
+      applyOverviewValues();
+      setupOverviewNavigation();
+    })();
+  </script>
+</body>
+</html>
